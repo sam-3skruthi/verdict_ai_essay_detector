@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+dist/
+dist-demo/
+.DS_Store
+.pytest_cache/
+datasets/
+*.ipynb_checkpoints

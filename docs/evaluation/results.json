@@ -1,0 +1,168 @@
+{
+  "threshold": 0.859375,
+  "n_features": 28,
+  "auroc": {
+    "value": 0.8832360896780123,
+    "ci": [
+      0.8522328076863046,
+      0.9132886840115113
+    ]
+  },
+  "sentence_level": {
+    "human": {
+      "n": 856,
+      "rate": 0.009345794392523364
+    },
+    "machine": {
+      "n": 346,
+      "rate": 0.3815028901734104
+    },
+    "polished": {
+      "n": 193,
+      "rate": 0.16580310880829016
+    }
+  },
+  "essay_level": {
+    ">=1": {
+      "machine": 0.9259259259259259,
+      "polished": 0.5666666666666667,
+      "human": 0.13333333333333333
+    },
+    ">=2": {
+      "machine": 0.7037037037037037,
+      "polished": 0.26666666666666666,
+      "human": 0.0
+    },
+    ">=3": {
+      "machine": 0.46296296296296297,
+      "polished": 0.1,
+      "human": 0.0
+    }
+  },
+  "fairness": {
+    "native": {
+      "n": 2107,
+      "flagged": 12,
+      "rate": 0.005695301376364499,
+      "ci": [
+        0.0032609363333212203,
+        0.00992887383528641
+      ]
+    },
+    "non_native": {
+      "n": 555,
+      "flagged": 7,
+      "rate": 0.012612612612612612,
+      "ci": [
+        0.006122615757125301,
+        0.025803425539728763
+      ]
+    },
+    "gap": 0.006917311236248113
+  },
+  "calibration": {
+    "curve": [
+      {
+        "predicted": 0.04994139667500854,
+        "actual": 0.03197674418604651,
+        "n": 344
+      },
+      {
+        "predicted": 0.13908422571960832,
+        "actual": 0.0,
+        "n": 39
+      },
+      {
+        "predicted": 0.26278149224544556,
+        "actual": 0.17870722433460076,
+        "n": 263
+      },
+      {
+        "predicted": 0.3247667768993967,
+        "actual": 0.3157894736842105,
+        "n": 38
+      },
+      {
+        "predicted": 0.4631563622693325,
+        "actual": 0.375,
+        "n": 184
+      },
+      {
+        "predicted": 0.5868118697238868,
+        "actual": 0.5714285714285714,
+        "n": 119
+      },
+      {
+        "predicted": 0.6820366522454675,
+        "actual": 0.6716417910447762,
+        "n": 67
+      },
+      {
+        "predicted": 0.7798663254023965,
+        "actual": 0.6333333333333333,
+        "n": 90
+      },
+      {
+        "predicted": 0.8543695479777953,
+        "actual": 0.9072164948453608,
+        "n": 194
+      },
+      {
+        "predicted": 0.9375,
+        "actual": 0.9473684210526315,
+        "n": 57
+      }
+    ],
+    "mean_error": 0.05732833310892008
+  },
+  "failures": [
+    {
+      "kind": "false_positive",
+      "p": 0.9375,
+      "text": "Abstract:",
+      "domain": "cs224n",
+      "writer": "unknown",
+      "evidence": [
+        "constraint on wording (second model) is noticeably above typical for student essays (+1.7\u03c3)",
+        "proportion of long words is far above typical for student essays (+5.5\u03c3)",
+        "how evenly predictable the wording is is far below typical for student essays (-3.8\u03c3)"
+      ]
+    },
+    {
+      "kind": "false_positive",
+      "p": 0.9375,
+      "text": "\u201cBiogeochemical.",
+      "domain": "college_essay",
+      "writer": "unknown",
+      "evidence": [
+        "constraint on wording (second model) is far above typical for student essays (+4.0\u03c3)",
+        "how constrained the wording is is far above typical for student essays (+3.3\u03c3)",
+        "average word length is far above typical for student essays (+11.7\u03c3)"
+      ]
+    },
+    {
+      "kind": "false_negative",
+      "p": 0.0136986301369863,
+      "text": "They are big and can have a positive impact on people\u2019s lives.",
+      "domain": "hewlett",
+      "origin": "polished",
+      "evidence": [
+        "how predictable the wording is is slightly below typical for student essays (-0.6\u03c3)",
+        "how evenly predictable the wording is is slightly above typical for student essays (+0.8\u03c3)",
+        "evenness of predictability (second model) is noticeably below typical for student essays (-1.0\u03c3)"
+      ]
+    },
+    {
+      "kind": "false_negative",
+      "p": 0.0375,
+      "text": "I never thought much about it - it was just our way of life.",
+      "domain": "college_essay",
+      "origin": "machine",
+      "evidence": [
+        "average word length is noticeably below typical for student essays (-1.6\u03c3)",
+        "how constrained the wording is is slightly below typical for student essays (-0.6\u03c3)",
+        "proportion of long words is noticeably below typical for student essays (-1.1\u03c3)"
+      ]
+    }
+  ]
+}

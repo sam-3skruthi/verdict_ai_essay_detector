@@ -1,0 +1,511 @@
+/* Verdict — an instrument for reading essays closely.
+ *
+ * The page is a manuscript with a margin. The essay is set at reading size in a
+ * serif; everything the machine has to say is either a mark on the text or a
+ * note in the margin, the way a careful reader would annotate.
+ *
+ * No red anywhere. This tool refuses to accuse — it produces evidence for a
+ * person to weigh — so an alarm palette would contradict its own behaviour.
+ * Flagged passages are marked in plum, the colour of a proofreader's pencil.
+ */
+
+:root {
+  /* Paper and ink. Cool rather than cream: this is a working document, a
+     photocopy on a desk, not a literary object. */
+  --paper: #f6f6f3;
+  --paper-sunk: #eceae5;
+  --ink: #16181d;
+  --ink-soft: #4a4f58;
+  --ink-faint: #878d97;
+  --rule: #d9d7d0;
+
+  /* Plum marks a flagged passage. Slate marks a queried one. */
+  --mark: #6b4a7d;
+  --mark-tint: rgba(107, 74, 125, 0.13);
+  --mark-tint-strong: rgba(107, 74, 125, 0.22);
+  --query: #6c7d8c;
+  --query-tint: rgba(108, 125, 140, 0.1);
+  /* Leaning machine: the same plum, at a weight that reads as "look here"
+     rather than "this is settled". */
+  --lean-tint: rgba(107, 74, 125, 0.07);
+
+  --display: "IBM Plex Mono", ui-monospace, monospace;
+  --body: "Newsreader", Georgia, serif;
+  --ui: "IBM Plex Sans", system-ui, sans-serif;
+
+  --measure: 34rem;
+  --rail-width: 4.5rem;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 15px;
+  line-height: 1.5;
+  /* A faint horizontal grain, like the ruling on a manuscript sheet. */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2.35rem,
+    rgba(22, 24, 29, 0.022) 2.35rem 2.36rem
+  );
+}
+
+:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+
+/* ── masthead ─────────────────────────────────────────────── */
+
+.masthead {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.masthead-inner {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.15rem 1.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+}
+
+.wordmark {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.wordmark::after {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.55rem;
+  background: var(--mark);
+  transform: translateY(-0.05rem);
+}
+
+.tagline {
+  font-family: var(--body);
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  margin: 0;
+}
+
+.masthead-spacer { margin-left: auto; }
+
+.link-button {
+  font-family: var(--display);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0.15rem 0;
+}
+
+.link-button:hover { color: var(--ink); border-color: var(--mark); }
+
+/* ── page ─────────────────────────────────────────────────── */
+
+.page {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 5rem;
+}
+
+/* ── input ────────────────────────────────────────────────── */
+
+.compose { max-width: var(--measure); }
+
+.compose-lede {
+  font-family: var(--body);
+  font-size: 1.45rem;
+  line-height: 1.35;
+  font-weight: 300;
+  margin: 0 0 0.6rem;
+}
+
+.compose-note {
+  color: var(--ink-soft);
+  margin: 0 0 1.5rem;
+  font-size: 0.9rem;
+  max-width: 30rem;
+}
+
+.essay-input {
+  width: 100%;
+  min-height: 17rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: #fff;
+  font-family: var(--body);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.essay-input::placeholder { color: var(--ink-faint); font-style: italic; }
+.essay-input:focus { border-color: var(--mark); outline: none; }
+
+.compose-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.button {
+  font-family: var(--display);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  padding: 0.6rem 1.35rem;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) { background: var(--mark); border-color: var(--mark); }
+.button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.button-quiet {
+  background: none;
+  color: var(--ink-soft);
+  border-color: var(--rule);
+}
+
+.button-quiet:hover:not(:disabled) {
+  background: none;
+  color: var(--mark);
+  border-color: var(--mark);
+}
+
+.char-count {
+  font-family: var(--display);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  margin-left: auto;
+}
+
+.notice {
+  border-left: 2px solid var(--mark);
+  padding: 0.7rem 0 0.7rem 0.9rem;
+  margin-top: 1.1rem;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  background: var(--mark-tint);
+}
+
+/* ── result ───────────────────────────────────────────────── */
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.25rem;
+  padding: 1.15rem 0 1.35rem;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 2.25rem;
+}
+
+.tally-figure {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1;
+  display: block;
+}
+
+.tally-label {
+  font-family: var(--display);
+  font-size: 0.68rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-top: 0.35rem;
+  display: block;
+}
+
+.tally-item.is-marked .tally-figure { color: var(--mark); }
+
+.reading {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, var(--measure)) minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+/* ── the rail: the whole essay's shape, and its navigation ── */
+
+.rail {
+  position: sticky;
+  top: 5.5rem;
+  border-right: 1px solid var(--rule);
+  padding-right: 0.6rem;
+}
+
+.rail-caption {
+  font-family: var(--display);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  text-align: right;
+  margin-bottom: 0.6rem;
+}
+
+.rail-tick {
+  display: block;
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0.11rem 0;
+  cursor: pointer;
+}
+
+.rail-bar {
+  display: block;
+  height: 2px;
+  margin-left: auto;
+  background: var(--ink-faint);
+  transition: background 0.12s, height 0.12s;
+}
+
+.rail-tick.is-marked .rail-bar { background: var(--mark); height: 3px; }
+.rail-tick.is-queried .rail-bar { background: var(--query); }
+.rail-tick.is-leaning .rail-bar { background: var(--mark); opacity: 0.5; }
+.rail-tick.is-active .rail-bar { background: var(--ink); height: 4px; }
+.rail-tick:hover .rail-bar { background: var(--ink); }
+
+/* ── the essay ────────────────────────────────────────────── */
+
+.manuscript {
+  font-family: var(--body);
+  font-size: 1.14rem;
+  line-height: 1.78;
+  color: var(--ink);
+}
+
+.sentence {
+  cursor: pointer;
+  padding: 0.06em 0.1em;
+  margin: 0 -0.1em;
+  border-radius: 1px;
+  transition: background 0.12s;
+}
+
+.sentence:hover { background: var(--paper-sunk); }
+
+.sentence.is-marked {
+  background: var(--mark-tint);
+  box-shadow: inset 0 -2px 0 var(--mark);
+}
+
+.sentence.is-marked:hover { background: var(--mark-tint-strong); }
+
+/* A dotted underline is the proofreader's query: seen, not settled.
+   Most detectors hide this state. Roughly a third of sentences land here. */
+.sentence.is-queried {
+  border-bottom: 1px dotted var(--query);
+  background: var(--query-tint);
+}
+
+/* Leaning machine. Measured at 57-82% machine, so it earns a real mark —
+   but a dashed rule rather than a solid one, because it is not settled. */
+.sentence.is-leaning {
+  background: var(--lean-tint);
+  border-bottom: 1px dashed var(--mark);
+}
+
+.sentence.is-leaning:hover { background: var(--mark-tint); }
+
+.sentence.is-active {
+  background: var(--mark-tint-strong);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+/* ── the margin note ──────────────────────────────────────── */
+
+.margin {
+  position: sticky;
+  top: 5.5rem;
+  font-size: 0.87rem;
+}
+
+.margin-empty {
+  color: var(--ink-faint);
+  font-family: var(--body);
+  font-style: italic;
+  font-size: 1rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 0.9rem;
+}
+
+.margin-card { border-top: 1px solid var(--ink); padding-top: 0.9rem; }
+
+.margin-verdict {
+  font-family: var(--display);
+  font-size: 0.72rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  margin: 0 0 0.15rem;
+}
+
+.margin-verdict.is-marked { color: var(--mark); }
+.margin-verdict.is-queried { color: var(--query); }
+.margin-verdict.is-leaning { color: var(--mark); opacity: 0.75; }
+
+.margin-confidence {
+  font-family: var(--display);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  margin: 0 0 1rem;
+}
+
+.margin-quote {
+  font-family: var(--body);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  border-left: 2px solid var(--rule);
+  padding-left: 0.8rem;
+  margin: 0 0 1.15rem;
+}
+
+.evidence-heading {
+  font-family: var(--display);
+  font-size: 0.65rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 0.7rem;
+}
+
+.evidence-item { margin-bottom: 0.95rem; }
+
+.evidence-reading { margin: 0 0 0.3rem; line-height: 1.45; }
+
+/* Deviation shown as a bar either side of a centre line: left is
+   more human than typical, right is more machine. The direction is the
+   information, so it has to be visible without reading the number. */
+.deviation {
+  position: relative;
+  height: 3px;
+  background: var(--paper-sunk);
+}
+
+.deviation::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--rule);
+}
+
+.deviation-bar {
+  position: absolute;
+  top: 0;
+  height: 3px;
+  background: var(--mark);
+}
+
+.evidence-note {
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  border-top: 1px solid var(--rule);
+  padding-top: 0.75rem;
+  margin-top: 1.25rem;
+  line-height: 1.5;
+}
+
+/* ── limitations, always on the page ──────────────────────── */
+
+.limitations {
+  max-width: 62rem;
+  margin: 4rem auto 0;
+  padding: 2rem 1.5rem 3rem;
+  border-top: 1px solid var(--ink);
+}
+
+.limitations-title {
+  font-family: var(--display);
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  margin: 0 0 1.25rem;
+}
+
+.limitations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.75rem;
+}
+
+.limitation-heading {
+  font-family: var(--display);
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 0.4rem;
+}
+
+.limitation-body {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.limitation-body strong { color: var(--ink); font-weight: 500; }
+
+.measured-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--display);
+  font-size: 0.78rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.measured-row span:last-child { color: var(--ink); }
+.measured-row span:first-child { color: var(--ink-faint); }
+
+/* ── narrow screens ───────────────────────────────────────── */
+
+@media (max-width: 60rem) {
+  .reading { grid-template-columns: 1fr; }
+  .rail { display: none; }
+  .margin { position: static; margin-top: 2rem; }
+  .manuscript { font-size: 1.06rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
